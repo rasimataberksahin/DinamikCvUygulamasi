@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>CV Hazırlama Aracı</title>
+    <style>
+        /* Genel ayarlar: her yerde aynı font, box-sizing border-box olsun */
+        * {
+            box-sizing: border-box;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f4f4;
+        }
+
+        /* Dış çerçeve, sabit genişlik ve yükseklik, ortalanmış */
+        .wrapper {
+            width: 1120px;
+            height: 780px;
+            margin: 10px auto;
+            border: 1px solid #000;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            position: relative; /* Yana açılan panelleri buna göre konumlandırmak için */
+        }
+
+        .header {
+            text-align: center;
+            padding: 8px 0;
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+            font-size: 16px;
+        }
+
+        /* İç kısım: sol panel, orta görünüş paneli ve sağdaki önizleme 3 sütun */
+        .content {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 32% 23% 45%;
+        }
+
+        /* SOL PANEL: form alanları */
+        .panel-left {
+            border-right: 1px solid #000;
+            background: #bfbfbf;
+            padding: 8px 12px;
+            font-size: 11px;
+            overflow-y: auto;
+        }
+
+            .panel-left h3 {
+                text-align: center;
+                margin: 0 0 8px 0;
+            }
+
+        .group-title {
+            font-weight: bold;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        /* Her giriş alanı: label solda, input sağda */
+        .field {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .field label {
+                width: 90px;
+                margin: 0;
+                font-weight: 600;
+                font-size: 11px;
+            }
+
+            .field input,
+            .field textarea,
+            .field select {
+                flex: 1;
+                width: auto;
+                border: 1px solid #555;
+                padding: 4px;
+                font-size: 11px;
+            }
+
+            .field textarea {
+                height: 40px;
+                resize: vertical;
+            }
+
+        /* ORTA PANEL: renk, font ve fotoğraf ayarlarının olduğu bölüm */
+        .panel-mid {
+            border-right: 1px solid #000;
+            background: #e0e0e0;
+            padding: 8px 12px;
+            font-size: 11px;
+        }
+
+            .panel-mid h3 {
+                text-align: center;
+                margin: 0 0 8px 0;
+            }
+
+        .color-row,
+        .option-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+            .color-row span,
+            .option-row span {
+                flex: 1;
+            }
+
+            .color-row input {
+                width: 36px;
+                height: 18px;
+                padding: 0;
+                border: 1px solid #555;
+            }
+
+            .option-row select,
+            .option-row input {
+                padding: 2px;
+                font-size: 11px;
+            }
+
+        /* ÖNİZLEME KISMI: CV'nin görünen hali */
+        .preview {
+            display: grid;
+            grid-template-columns: 35% 65%;
+            font-size: 11px;
+        }
+
+        /* CV sol taraf: foto, iletişim, eğitim, yetenekler */
+        .cv-left {
+            padding: 18px 12px;
+            background: #b71111;
+            color: #000;
+        }
+
+        /* Fotoğraf alanı: daire şeklinde placeholder; gerçek stil img üzerinden ayarlanıyor */
+        .cv-photo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: none; /* Çerçeve img'den kontrol edilecek */
+            margin: 6px auto 20px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 11px;
+            overflow: hidden;
+            background: #eee;
+        }
+
+            .cv-photo img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 50%;
+            }
+
+        .cv-section-title {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .cv-section-line {
+            border-bottom: 1px solid #000;
+            margin: 3px 0 6px 0;
+        }
+
+        /* CV sağ taraf */
+        .cv-right {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* İsim ve ünvan barı */
+        .cv-name-bar {
+            background: #3b3b3b;
+            color: #fff;
+            text-align: center;
+            padding: 24px 10px 18px 10px;
+        }
+
+        .cv-name {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .cv-title {
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .cv-right-body {
+            flex: 1;
+            background: #cc2222;
+            padding: 16px;
+        }
+
+        .cv-right-section {
+            margin-bottom: 18px;
+        }
+
+            .cv-right-section .head {
+                font-weight: bold;
+            }
+
+            .cv-right-section .line {
+                border-bottom: 1px solid #000;
+                margin-bottom: 4px;
+            }
+
+        .paragraph-box {
+            padding: 4px 2px;
+        }
+
+        /* Yana açılan dinamik paneller (okul ve yetenek girişleri) */
+        .floating-panel {
+            position: absolute;
+            width: 260px;
+            background: #e6e6e6;
+            border: 1px solid #000;
+            padding: 8px;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 0 6px rgba(0,0,0,0.35);
+            font-size: 11px;
+        }
+
+            .floating-panel h4 {
+                margin: 0 0 6px 0;
+                text-align: center;
+            }
+
+        .floating-row {
+            display: grid;
+            grid-template-columns: 50% 50%;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+            .floating-row input {
+                width: 100%;
+                padding: 3px;
+                font-size: 11px;
+                border: 1px solid #555;
+            }
+
+        .save-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #333;
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 9999;
+        }
+
+            .save-btn:hover {
+                background: #111;
+            }
+    </style>
+</head>
+<body>
+    <div class="wrapper">
+        <div class="header">CV Hazırlama Aracı</div>
+        <div class="content">
+
+            <!-- SOL PANEL: kullanıcıdan veri aldığım kısım -->
+            <div class="panel-left">
+                <h3>Metin İçerikleri</h3>
+
+                <!-- İsim bölümü -->
+                <div class="group-title">İsim Kutusu</div>
+                <div class="field">
+                    <label>Ad Soyad :</label>
+                    <input id="inpName" type="text" />
+                </div>
+                <div class="field">
+                    <label>Ünvan :</label>
+                    <input id="inpTitle" type="text" />
+                </div>
+
+                <!-- Fotoğraf seçme -->
+                <div class="field">
+                    <label>Fotoğraf :</label>
+                    <input id="inpPhoto" type="file" accept="image/*" />
+                </div>
+
+                <!-- İletişim bilgileri -->
+                <div class="group-title">İletişim Bilgileri</div>
+                <div class="field">
+                    <label>Telefon :</label>
+                    <input id="inpTel" />
+                </div>
+                <div class="field">
+                    <label>E-Mail :</label>
+                    <input id="inpMail" />
+                </div>
+                <div class="field">
+                    <label>Adres :</label>
+                    <textarea id="inpAddress"></textarea>
+                </div>
+
+                <!-- Eğitim bilgileri -->
+                <div class="group-title">Eğitim Bilgileri</div>
+                <div class="field">
+                    <label>Açıklama :</label>
+                    <textarea id="inpEdu"></textarea>
+                </div>
+                <div class="field">
+                    <label>Okul Sayısı :</label>
+                    <select id="inpEduCount">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                    </select>
+                </div>
+                <!-- Eski dinamik alan için placeholder, kullanılmıyor ama dursun -->
+                <div id="eduDynamic"></div>
+
+                <!-- Yetenekler -->
+                <div class="group-title">Yetenekler</div>
+                <div class="field">
+                    <label>Açıklama :</label>
+                    <textarea id="inpSkills"></textarea>
+                </div>
+                <div class="field">
+                    <label>Yetenek Sayısı :</label>
+                    <select id="inpSkillCount">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                        <option value="8">8</option>
+                    </select>
+                </div>
+                <div id="skillDynamic"></div>
+
+                <!-- Hakkımda -->
+                <div class="group-title">Hakkımda</div>
+                <div class="field">
+                    <label>Metin :</label>
+                    <textarea id="inpAbout"></textarea>
+                </div>
+
+                <!-- İş deneyimi -->
+                <div class="group-title">İş Deneyimi</div>
+                <div class="field">
+                    <label>Metin :</label>
+                    <textarea id="inpExp"></textarea>
+                </div>
+            </div>
+
+            <!-- ORTA PANEL: görünüş ayarları -->
+            <div class="panel-mid">
+                <h3>Görünüş</h3>
+
+                <!-- Renk ayarları -->
+                <div class="group-title">Renkler</div>
+                <div class="color-row">
+                    <span>Arkaplan:</span>
+                    <input type="color" id="clrBg" value="#cc2222">
+                </div>
+                <div class="color-row">
+                    <span>Sol Kutucuk:</span>
+                    <input type="color" id="clrLeft" value="#b71111">
+                </div>
+                <div class="color-row">
+                    <span>İsim Kutusu:</span>
+                    <input type="color" id="clrNameBar" value="#3b3b3b">
+                </div>
+                <div class="color-row">
+                    <span>İsim Yazı:</span>
+                    <input type="color" id="clrNameText" value="#ffffff">
+                </div>
+
+                <!-- Font ayarları -->
+                <div class="group-title">Yazı Tipi</div>
+                <div class="option-row">
+                    <span>Font:</span>
+                    <select id="selFont">
+                        <option value="'Segoe UI',Arial">Segoe UI</option>
+                        <option value="Arial">Arial</option>
+                        <option value="'Times New Roman'">Times</option>
+                    </select>
+                </div>
+                <div class="option-row">
+                    <span>Boyut:</span>
+                    <input type="number" id="numFontSize" value="11">
+                </div>
+
+                <!-- Fotoğraf çerçevesi ayarları -->
+                <div class="group-title">Fotoğraf Çerçevesi</div>
+                <div class="option-row">
+                    <span>Stil:</span>
+                    <select id="selPhotoBorderStyle">
+                        <option value="none">Yok</option>
+                        <option value="solid">Düz</option>
+                        <option value="dashed">Kesik</option>
+                        <option value="dotted">Nokta</option>
+                    </select>
+                </div>
+                <div class="color-row">
+                    <span>Renk:</span>
+                    <input type="color" id="clrPhotoBorderColor" value="#000000">
+                </div>
+                <div class="option-row">
+                    <span>Kalınlık(px):</span>
+                    <input type="number" id="numPhotoBorderWidth" value="1" min="0" max="8">
+                </div>
+                <div class="option-row">
+                    <span>Köşe:</span>
+                    <select id="selPhotoRadius">
+                        <option value="50%">Yuvarlak</option>
+                        <option value="0%">Kare</option>
+                        <option value="25%">Oval</option>
+                    </select>
+                </div>
+
+                <!-- Başlık çizgisi ayarları -->
+                <div class="group-title">Başlık Çizgisi</div>
+                <div class="color-row">
+                    <span>Renk:</span>
+                    <input type="color" id="clrLine" value="#000000">
+                </div>
+                <div class="option-row">
+                    <span>Stil:</span>
+                    <select id="selLineStyle">
+                        <option value="solid">Düz</option>
+                        <option value="dashed">Kesik</option>
+                        <option value="dotted">Nokta</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- ÖNİZLEME: gerçek CV görüntüsü -->
+            <div class="preview">
+                <!-- CV sol tarafı -->
+                <div class="cv-left" id="cvLeft">
+                    <div class="cv-photo" id="photoBox">FOTOĞRAF</div>
+
+                    <div class="cv-section-title">İLETİŞİM</div>
+                    <div class="cv-section-line line-general"></div>
+                    <ul style="padding-left:16px;">
+                        <li id="cvTel">( Telefon )</li>
+                        <li id="cvMail">( Mail )</li>
+                        <li id="cvAddress">( Adres )</li>
+                    </ul>
+
+                    <div class="cv-section-title">EĞİTİM</div>
+                    <div class="cv-section-line line-general"></div>
+                    <div id="cvEdu" class="paragraph-box">( AÇIKLAMA )</div>
+                    <ul id="cvEduList"></ul>
+
+                    <div class="cv-section-title">YETENEKLER</div>
+                    <div class="cv-section-line line-general"></div>
+                    <div id="cvSkills" class="paragraph-box">( AÇIKLAMA )</div>
+                    <ul id="cvSkillList"></ul>
+                </div>
+
+                <!-- CV sağ tarafı -->
+                <div class="cv-right">
+                    <div class="cv-name-bar" id="cvNameBar">
+                        <div class="cv-name" id="cvName">{ AD SOYAD }</div>
+                        <div class="cv-title" id="cvTitle">{ UNVAN }</div>
+                    </div>
+                    <div class="cv-right-body" id="cvRightBody">
+                        <div class="cv-right-section">
+                            <div class="head">HAKKIMDA</div>
+                            <div class="line line-general"></div>
+                            <div id="cvAbout" class="paragraph-box">( AÇIKLAMA )</div>
+                        </div>
+                        <div class="cv-right-section">
+                            <div class="head">İŞ DENEYİMİ</div>
+                            <div class="line line-general"></div>
+                            <div id="cvExp" class="paragraph-box">( AÇIKLAMA )</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eğitim ve yetenek sayısı için yana açılan paneller -->
+        <div id="eduPanel" class="floating-panel"></div>
+        <div id="skillPanel" class="floating-panel"></div>
+
+
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script>
+            /*
+               Basit metin bağlama fonksiyonu.
+               inputId: soldaki input/textarea id'si
+               targetId: sağdaki CV tarafında karşılık gelen element id'si
+            */
+            function bind(inputId, targetId) {
+                const inp = document.getElementById(inputId);
+                const tar = document.getElementById(targetId);
+                if (!inp || !tar) return;
+
+                inp.addEventListener("input", function () {
+                    // Normal tek satır veya kısa alanlar için direkt textContent yeterli
+                    tar.textContent = inp.value;
+                });
+            }
+
+            /*
+               Çok satırlı alanlar (hakkımda, iş deneyimi gibi) için.
+               Burada enter'ları <br> ile değiştiriyorum ki CV'de satır atlaması gözüksün.
+            */
+            function bindMultiline(inputId, targetId) {
+                const inp = document.getElementById(inputId);
+                const tar = document.getElementById(targetId);
+                if (!inp || !tar) return;
+
+                inp.addEventListener("input", function () {
+                    tar.innerHTML = inp.value.replace(/\n/g, "<br>");
+                });
+            }
+
+            // İsim, ünvan, iletişim vs. basit bağlamalar
+            bind("inpName", "cvName");
+            bind("inpTitle", "cvTitle");
+            bind("inpTel", "cvTel");
+            bind("inpMail", "cvMail");
+            bind("inpAddress", "cvAddress");
+            bind("inpEdu", "cvEdu");
+            bind("inpSkills", "cvSkills");
+
+            // Çok satırlı olanlar
+            bindMultiline("inpAbout", "cvAbout");
+            bindMultiline("inpExp", "cvExp");
+
+            /*
+               Fotoğraf çerçevesi stilini uygulayan fonksiyon.
+               Her seferinde tek noktadan güncellemek için bunu kullanıyorum.
+            */
+            function applyPhotoStyles(img) {
+                const styleSel = document.getElementById("selPhotoBorderStyle").value;
+                const color = document.getElementById("clrPhotoBorderColor").value;
+                const width = document.getElementById("numPhotoBorderWidth").value;
+                const radius = document.getElementById("selPhotoRadius").value;
+
+                img.style.borderStyle = styleSel;
+                img.style.borderColor = color;
+                img.style.borderWidth = width + "px";
+                img.style.borderRadius = radius;
+                img.style.width = "100%";
+                img.style.height = "100%";
+                img.style.objectFit = "cover";
+            }
+
+            /*
+               Fotoğraf inputundan dosya seçilince çalışıyor.
+               FileReader ile resmi okuyup img olarak fotoğraf kutusuna basıyorum.
+            */
+            document.getElementById("inpPhoto").addEventListener("change", function () {
+                const f = this.files[0];
+                if (!f) return;
+
+                const r = new FileReader();
+                r.onload = function (e) {
+                    const box = document.getElementById("photoBox");
+                    box.innerHTML = '<img src="' + e.target.result + '" alt="Fotoğraf">';
+                    const img = box.querySelector("img");
+                    applyPhotoStyles(img);
+                };
+                r.readAsDataURL(f);
+            });
+
+            /*
+               Fotoğraf çerçevesi ayarlarında bir değişiklik olduğunda
+               eğer fotoğraf yüklenmişse applyPhotoStyles ile güncelliyorum.
+            */
+            document.getElementById("selPhotoBorderStyle").addEventListener("change", function () {
+                const img = document.querySelector("#photoBox img");
+                if (img) applyPhotoStyles(img);
+            });
+
+            document.getElementById("clrPhotoBorderColor").addEventListener("input", function () {
+                const img = document.querySelector("#photoBox img");
+                if (img) applyPhotoStyles(img);
+            });
+
+            document.getElementById("numPhotoBorderWidth").addEventListener("input", function () {
+                const img = document.querySelector("#photoBox img");
+                if (img) applyPhotoStyles(img);
+            });
+
+            document.getElementById("selPhotoRadius").addEventListener("change", function () {
+                const img = document.querySelector("#photoBox img");
+                if (img) applyPhotoStyles(img);
+            });
+
+            /*
+               Yana açılan eğitim ve yetenek panellerini kontrol eden değişkenler.
+               wrapper: ana kapsayıcı
+               activePanel: şu an açık olan panel (eğer varsa)
+            */
+            const wrapper = document.querySelector(".wrapper");
+            const eduPanel = document.getElementById("eduPanel");
+            const skillPanel = document.getElementById("skillPanel");
+            let activePanel = null;
+
+            /*
+               Paneli tetikleyen select'in yan tarafında göstermek için bu fonksiyonu kullanıyorum.
+               Panelin üst ve sol değerini, wrapper'a göre hesaplıyorum.
+            */
+            function openFloatingPanel(panel, triggerElem) {
+                const wrapRect = wrapper.getBoundingClientRect();
+                const trigRect = triggerElem.getBoundingClientRect();
+
+                const top = trigRect.top - wrapRect.top;
+                const left = trigRect.right - wrapRect.left + 8;
+
+                panel.style.top = top + "px";
+                panel.style.left = left + "px";
+                panel.style.display = "block";
+                activePanel = panel;
+            }
+
+            // Açık paneli kapatmak için
+            function closeActivePanel() {
+                if (activePanel) {
+                    activePanel.style.display = "none";
+                    activePanel = null;
+                }
+            }
+
+            /*
+               Dışarı tıklanınca aktif paneli kapatıyorum.
+               Tıklanan yer panelin içiyse veya select'in kendisiyse kapatmıyorum.
+            */
+            document.addEventListener("mousedown", function (e) {
+                if (!activePanel) return;
+                if (activePanel.contains(e.target)) return;
+                if (e.target.id === "inpEduCount" || e.target.id === "inpSkillCount") return;
+                closeActivePanel();
+            });
+
+            /*
+               Eğitim sayısı değiştiğinde:
+               - Eğitim panelini dolduruyorum
+               - Her input için event ekleyip sağdaki eğitim listesini güncelliyorum
+            */
+            document.getElementById("inpEduCount").addEventListener("change", function () {
+                const c = parseInt(this.value) || 0;
+                eduPanel.innerHTML = "<h4>Eğitim Bilgileri</h4>";
+
+                for (let i = 1; i <= c; i++) {
+                    eduPanel.innerHTML +=
+                        '<div class="floating-row">' +
+                        '<input id="edu' + i + 'name" placeholder="' + i + '. Okul">' +
+                        '<input id="edu' + i + 'desc" placeholder="Açıklama">' +
+                        "</div>";
+                }
+
+                function updateEdu() {
+                    const list = document.getElementById("cvEduList");
+                    list.innerHTML = "";
+                    for (let j = 1; j <= c; j++) {
+                        const nameInp = document.getElementById("edu" + j + "name");
+                        const descInp = document.getElementById("edu" + j + "desc");
+                        if (!nameInp) continue;
+                        const n = nameInp.value;
+                        const d = descInp ? descInp.value : "";
+                        if (n.trim() !== "") {
+                            list.innerHTML += "<li>" + n + " - " + d + "</li>";
+                        }
+                    }
+                }
+
+                for (let i = 1; i <= c; i++) {
+                    const nameInp = document.getElementById("edu" + i + "name");
+                    const descInp = document.getElementById("edu" + i + "desc");
+                    if (nameInp) nameInp.addEventListener("input", updateEdu);
+                    if (descInp) descInp.addEventListener("input", updateEdu);
+                }
+
+                openFloatingPanel(eduPanel, this);
+            });
+
+            /*
+               Yetenek sayısı değiştiğinde:
+               - Yetenek panelini dolduruyorum
+               - Her input için event ekleyip sağdaki yetenek listesini güncelliyorum
+            */
+            document.getElementById("inpSkillCount").addEventListener("change", function () {
+                const c = parseInt(this.value) || 0;
+                skillPanel.innerHTML = "<h4>Yetenek Girişi</h4>";
+
+                for (let i = 1; i <= c; i++) {
+                    skillPanel.innerHTML +=
+                        '<div class="floating-row">' +
+                        '<input id="skill' + i + 'name" placeholder="' + i + '. Yetenek">' +
+                        '<input id="skill' + i + 'desc" placeholder="Açıklama">' +
+                        "</div>";
+                }
+
+                function updateSkills() {
+                    const list = document.getElementById("cvSkillList");
+                    list.innerHTML = "";
+                    for (let j = 1; j <= c; j++) {
+                        const nameInp = document.getElementById("skill" + j + "name");
+                        const descInp = document.getElementById("skill" + j + "desc");
+                        if (!nameInp) continue;
+                        const n = nameInp.value;
+                        const d = descInp ? descInp.value : "";
+                        if (n.trim() !== "") {
+                            list.innerHTML += "<li>" + n + " - " + d + "</li>";
+                        }
+                    }
+                }
+
+                for (let i = 1; i <= c; i++) {
+                    const nameInp = document.getElementById("skill" + i + "name");
+                    const descInp = document.getElementById("skill" + i + "desc");
+                    if (nameInp) nameInp.addEventListener("input", updateSkills);
+                    if (descInp) descInp.addEventListener("input", updateSkills);
+                }
+
+                openFloatingPanel(skillPanel, this);
+            });
+
+            /*
+               Renk ayarları: sağdaki CV bölümlerinin arka plan ve yazı renklerini değiştiriyorum.
+            */
+            document.getElementById("clrBg").addEventListener("input", function (e) {
+                document.getElementById("cvRightBody").style.backgroundColor = e.target.value;
+            });
+
+            document.getElementById("clrLeft").addEventListener("input", function (e) {
+                document.getElementById("cvLeft").style.backgroundColor = e.target.value;
+            });
+
+            document.getElementById("clrNameBar").addEventListener("input", function (e) {
+                document.getElementById("cvNameBar").style.backgroundColor = e.target.value;
+            });
+
+            document.getElementById("clrNameText").addEventListener("input", function (e) {
+                document.getElementById("cvName").style.color = e.target.value;
+            });
+
+            /*
+               Font ve font boyutu: tüm preview alanının fontunu değiştiriyorum.
+            */
+            const preview = document.querySelector(".preview");
+
+            document.getElementById("selFont").addEventListener("change", function (e) {
+                preview.style.fontFamily = e.target.value;
+            });
+
+            document.getElementById("numFontSize").addEventListener("input", function (e) {
+                const val = parseInt(e.target.value) || 11;
+                preview.style.fontSize = val + "px";
+            });
+
+            /*
+               Başlık çizgilerinin rengi ve stilini ayarlıyorum.
+               line-general class'ına sahip tüm çizgileri hedefliyorum.
+            */
+            document.getElementById("clrLine").addEventListener("input", function (e) {
+                const color = e.target.value;
+                const lines = document.querySelectorAll(".line-general");
+                lines.forEach(function (l) {
+                    l.style.borderBottomColor = color;
+                });
+            });
+
+            document.getElementById("selLineStyle").addEventListener("change", function (e) {
+                const style = e.target.value;
+                const lines = document.querySelectorAll(".line-general");
+                lines.forEach(function (l) {
+                    l.style.borderBottomStyle = style;
+                });
+            });
+
+
+            //BUTON KAYDET
+            window.addEventListener("load", function () {
+                document.getElementById("btnSavePdf").addEventListener("click", async function () {
+                    const { jsPDF } = window.jspdf;
+
+                    const cvArea = document.querySelector(".preview");
+
+                    const canvas = await html2canvas(cvArea, {
+                        scale: 2,
+                        useCORS: true
+                    });
+
+                    const imgData = canvas.toDataURL("image/png");
+
+                    const pdf = new jsPDF("p", "mm", "a4");
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+
+                    pdf.addImage(imgData, "PNG", 0, 0, pdfWidth, pdfHeight);
+                    pdf.save("cv.pdf");
+                });
+            });
+        </script>
+        <button id="btnSavePdf" class="save-btn">PDF Olarak Kaydet</button>
+
+    </div>
+</body>
+</html>
